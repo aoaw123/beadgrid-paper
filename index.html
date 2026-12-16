@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Bead Graph Paper | Two-Drop Peyote, Brick & Loom Designer</title>
+<meta name="description" content="Make custom bead graph paper, paint a pattern and count each color. Print blank or colored two-drop peyote, single peyote, brick stitch and loom charts.">
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f7f4ed;color:#213f39;font:16px/1.55 system-ui;padding:0 5%;max-width:1310px}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #d5d7cc;font:bold 24px Georgia}a{color:inherit;font:600 14px system-ui}
+b{color:#bb472e}h1{font:normal clamp(36px,5vw,64px)/1 Georgia;letter-spacing:-.04em;margin:36px 0 12px}
+p{margin:0 0 24px;color:#51645d}main{display:grid;grid-template-columns:286px 1fr;gap:22px}
+aside,article{padding:22px;background:white;border-radius:18px;border:1px solid #dddcd2;min-width:0}
+label,small{display:block;font-size:13px;font-weight:650}select,input,button{font:inherit;color:inherit;border:1px solid #ced6cf;padding:9px;border-radius:8px;background:white;cursor:pointer}
+select,input{width:100%;margin:6px 0 17px}label{flex:1}button:hover{background:#eff2ea}button:focus-visible{outline:3px solid #e96b43}
+#colors{display:flex;gap:10px;margin:12px 2px 18px}#colors button{border-radius:100%;width:30px;height:30px;padding:0}
+[aria-pressed=true]{outline:2px solid #173d33;outline-offset:2px}
+#pdf,#png{width:100%;margin-top:10px;font-weight:600}#pdf{background:#184e43;color:white}
+article{background:#e5ebe2;display:flex;flex-direction:column;gap:16px}
+#sheet{margin:auto;width:100%;text-align:center}svg{display:block;background:white;width:100%;max-height:465px;touch-action:pinch-zoom;cursor:crosshair;border-radius:5px}
+#counts{font-size:14px}section{max-width:760px;margin:40px auto}h2{font:32px Georgia}h3{margin-bottom:5px}
+@media(max-width:760px){main{grid-template-columns:1fr}body{padding:0 3%}aside,article{padding:14px}h1{margin-top:20px}#pdf,#png{width:49%;font-size:14px}}
+@media print{header,h1,body>p,aside,section,nav{display:none}body,article,main{display:block;background:white;padding:0;border:none}svg{max-height:215mm}#counts{margin-top:10mm}}
+</style>
+<header><span><b>⁙</b> Beadgrid</span><a href="#guide">Stitch guide ↓</a></header>
+<h1>Bead graph paper</h1>
+<p>Sketch a motif, count your colors, or print a blank chart. Free to use, no account required.</p>
+<main><aside>
+<label>Stitch<select id="stitch"><option>Two-drop peyote</option><option>Single peyote</option><option>Brick stitch</option><option>Square / loom</option></select></label>
+<div class="line"><label>Across<input id="wide" type="number" min="2" max="80" value="28"></label><label>Down<input id="high" type="number" min="2" max="100" value="16"></label></div>
+<small>Paint color · white erases</small><div id="colors"></div>
+<div class="line"><button id="undo">Undo</button><button id="clearGrid">Clear</button><button id="demo">Sample</button></div>
+<button id="pdf">Print / Save PDF</button>
+<button id="png">Download PNG ↓</button>
+</aside><article>
+<nav><strong id="info"></strong><small>Tap or drag to paint</small></nav>
+<div id="sheet"><svg id="grid" xmlns="http://www.w3.org/2000/svg" aria-label="Bead chart"></svg></div>
+<div id="counts" aria-live="polite"></div>
+</article></main>
+<section id="guide"><h2>Which grid fits your stitch?</h2>
+<h3>Two-drop peyote</h3><p>Adjacent columns move in pairs. Each pair sits half a bead higher or lower than its neighbor. Choose an even width for complete pairs. A 28-bead width gives you 14 pairs. Paint each bead separately to test split-color pairs.</p>
+<h3>Single peyote and brick stitch</h3><p>Single peyote offsets every other column. Brick stitch offsets every other row instead. For a tapered brick stitch earring, leave the outer cells white and shorten each row toward the tip.</p>
+<h3>Loom and square stitch</h3><p>Use the aligned grid for straight rows. For a narrow bracelet, try 9 across and 48 down. Draw a repeat over 8 rows and multiply its color counts by six for the full band.</p>
+<h3>How to print blank bead paper</h3><p>Choose Clear, set your dimensions, then select Print / Save PDF. Use the print dialog to choose A4 or Letter and turn off browser headers. Charts scale to the page and do not represent physical bead sizes. Across and down count grid positions, not stitching passes.</p>
+<h3>Saving your work</h3><p>Download a PNG before leaving. Your pattern stays in this tab and disappears on reload. Reducing the grid trims the edges. Undo restores the previous layout. White cells are excluded from the color totals.</p></section>
+<script>
+const $=id=>document.getElementById(id), grid=$('grid'), palette=['#176153','#f06a48','#efbc49','#293450','#ba82aa','#ffffff'],names=['Jade','Coral','Gold','Ink','Orchid','Erase'];
+let w=28,h=16,s=0,ink=1,cells={},historyList=[],drawing=false;
+palette.forEach((color,i)=>{
+ let btn=document.createElement('button');btn.style.background=color;btn.title=names[i];btn.setAttribute('aria-label',names[i]);
+ btn.onclick=()=>{ink=i;Array.from($('colors').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+ $('colors').append(btn)
+});$('colors').children[ink].click();
+function save(){historyList.push([w,h,s,{...cells}]);if(historyList.length>40)historyList.shift()}
+function report(){
+ let n=Object.values(cells),parts=names.slice(0,5).map((name,i)=>name+' '+n.filter(v=>v===i).length);
+ $('counts').textContent=$('info').textContent+' · '+n.length+' painted of '+w*h+'  |  '+parts.join(' · ');
+ $('undo').disabled=!historyList.length
+}
+function render(){
+ $('wide').value=w;$('high').value=h;$('stitch').selectedIndex=s;
+ $('info').textContent=$('stitch').value+' · '+w+' × '+h;
+ grid.setAttribute('viewBox','0 0 '+(w*20+30)+' '+(h*24+32));
+ let out='';
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let k=x+','+y,X=10+x*20+(s===2?y%2*10:0),Y=10+y*24+(s<2?Math.floor(x/(2-s))%2*12:0);
+ out+='<rect data-k="'+k+'" x="'+X+'" y="'+Y+'" width="18" height="22" rx="5" stroke="#889994" stroke-width=".8" fill="'+palette[cells[k]??5]+'"/>'
+ }
+ grid.innerHTML=out;report()
+}
+function sample(){
+ cells={};for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let d=Math.abs((x%14)-6.5)+Math.abs(y-(h-1)/2);
+ if(d<=6)cells[x+','+y]=[0,3,2,1,1,0,3][Math.floor(d)]
+ }render()
+}
+$('demo').onclick=()=>{save();sample()};$('clearGrid').onclick=()=>{save();cells={};render()};
+$('undo').onclick=()=>{if(historyList.length){[w,h,s,cells]=historyList.pop();render()}};
+for(let id of ['wide','high','stitch'])$(id).onchange=()=>{
+ save();let size=(id,prev)=>Math.min(+$(id).max,Math.max(2,Math.round(+$(id).value||prev)));
+ w=size('wide',w);h=size('high',h);s=$('stitch').selectedIndex;
+ for(let k in cells){let [x,y]=k.split(',');if(x>=w||y>=h)delete cells[k]}render()
+};
+function paint(e){
+ let el=document.elementFromPoint(e.clientX,e.clientY),k=el?.dataset.k;if(!k)return;
+ if(ink===5)delete cells[k];else cells[k]=ink;el.setAttribute('fill',palette[ink]);report()
+}
+grid.onpointerdown=e=>{save();drawing=true;grid.setPointerCapture(e.pointerId);paint(e)};
+grid.onpointermove=e=>{if(drawing)paint(e)};grid.onlostpointercapture=()=>drawing=false;
+$('pdf').onclick=()=>window.print();
+$('png').onclick=()=>{
+ let img=new Image(),c=document.createElement('canvas'),ctx=c.getContext('2d'),v=grid.viewBox.baseVal;
+ c.width=v.width*3;c.height=v.height*3;
+ let clone=grid.cloneNode(true);clone.setAttribute('width',c.width);clone.setAttribute('height',c.height);
+ img.onload=()=>{ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);let a=document.createElement('a');a.download='beadgrid-'+w+'x'+h+'.png';a.href=c.toDataURL();a.click()};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(clone))
+};sample()
+</script></html>
